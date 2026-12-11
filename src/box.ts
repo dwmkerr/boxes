@@ -36,4 +36,5 @@ export type Box = {
   instanceId: string | undefined;
   hasArchivedVolumes: boolean;
   instance: Instance | undefined;
+  region?: string;
 };
