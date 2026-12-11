@@ -38,11 +38,10 @@ export async function getConfiguration(): Promise<BoxesConfiguration> {
     path.join(path.resolve(), "./boxes.json"),
     path.join(os.homedir(), ".boxes.json"),
   ];
-  const candidates = boxConfigPaths.find(fs.existsSync);
-  if (!candidates) {
+  const boxConfigPath = boxConfigPaths.find((p) => fs.existsSync(p));
+  if (!boxConfigPath) {
     throw new TerminatingWarning(`Failed to find config at: ${boxConfigPaths}`);
   }
-  const boxConfigPath = boxConfigPaths[0];
 
   //  Mock-fs doesn't mock UTF-8 properly in Node 20, so skip the parameter
   //  and manually toString the result...
