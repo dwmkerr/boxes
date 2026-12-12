@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/dwmkerr/boxes/compare/v0.3.0...v0.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* read the config file that was found, not always ./boxes.json ([#32](https://github.com/dwmkerr/boxes/issues/32)) ([80559b1](https://github.com/dwmkerr/boxes/commit/80559b1ebb1fa10d2412bca5bdb948e55332af07))
+
 ## [0.3.0](https://github.com/dwmkerr/boxes/compare/v0.2.0...v0.3.0) (2026-01-05)
 
 
