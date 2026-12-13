@@ -96,6 +96,13 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    # npm trusted publishing swaps the job's OIDC token for a short-lived
+    # publish token, so no long-lived NPM_TOKEN secret is needed.
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+
     steps:
       - name: Release Please
         uses: google-github-actions/release-please-action@v4
@@ -107,30 +114,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Setup the right version of Node.js.
-      - name: Setup Node ${{ matrix.node-version }}
+      # Trusted publishing needs npm 11.5.1 or later, which ships with Node 24.
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_LTS_VERSION }}
+          node-version: 24.x
           registry-url: 'https://registry.npmjs.org'
+        if: ${{ steps.release.outputs.release_created }}
 
-      # Fixup Git URLs, see:
-      # https://stackoverflow.com/questions/70663523/the-unauthenticated-git-protocol-on-port-9418-is-no-longer-supported
-      - name: Fix up git URLs
-        run: echo -e '[url "https://github.com/"]\n  insteadOf = "git://github.com/"' >> ~/.gitconfig
-
-      # Publish the module to NPM.
-      - name: Publish to NPM
+      # build/ is gitignored, so the package must be built before publishing.
+      - name: Build
         run: |
-          # The 'npm publish' command will only run if an NPM_TOKEN secret is
-          # set. If it is not set, warn the user.
-          if [ "$NODE_AUTH_TOKEN" == "" ]; then
-            echo "The 'NPM_TOKEN' secret must be set to deploy to NPM"
-            exit 1
-          else
-            echo "The 'NPM_TOKEN' secret has been set - deploying to NPM..."
-            npm publish --access=public
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
+          npm ci
+          npm run build
+        if: ${{ steps.release.outputs.release_created }}
+
+      - name: Publish to NPM
+        run: npm publish --access=public
         if: ${{ steps.release.outputs.release_created }}
