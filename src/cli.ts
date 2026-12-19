@@ -90,7 +90,7 @@ const cli = async (program: Command, configuration: BoxesConfiguration) => {
         console.log(`Copied to clipboard: ${copyCommand}`);
       }
       if (options.exec) {
-        execCommand(command);
+        await execCommand(command);
       }
     });
 

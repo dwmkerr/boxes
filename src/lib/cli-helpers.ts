@@ -1,10 +1,6 @@
-import util from "util";
 import child_process from "child_process";
-import colors from "colors/safe";
 
 import { TerminatingWarning } from "./errors";
-
-const exec = util.promisify(child_process.exec);
 
 export async function assertConfirmation(
   //  Commander JS uses 'any' for options, so disable the warning.
@@ -24,12 +20,21 @@ export async function assertConfirmation(
   throw new TerminatingWarning(message);
 }
 
-export async function execCommand(command: string) {
-  const { stdout, stderr } = await exec(command);
-  if (stderr) {
-    console.log(colors.red(stderr));
-  }
-  if (stdout) {
-    console.log(colors.white(stdout));
-  }
+//  Inherit stdio so long-running commands show their progress as it happens,
+//  rather than all at once when they finish.
+export async function execCommand(command: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = child_process.spawn(command, {
+      shell: true,
+      stdio: "inherit",
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new TerminatingWarning(`Command exited with code ${code}`));
+      }
+    });
+  });
 }
